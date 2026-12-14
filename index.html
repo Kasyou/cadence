@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadence — a chord playground</title>
+  <meta name="description" content="A chord progression playground. Pick a key on the circle of fifths, audition diatonic chords, build a loop, and export MIDI. All sound is synthesized in the browser.">
+  <meta name="theme-color" content="#15111a">
+  <meta property="og:title" content="Cadence — a chord playground">
+  <meta property="og:description" content="Circle of fifths, diatonic chords, a warm synth, a loop, and a MIDI export. All in one page.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kasyou.github.io/cadence/">
+  <meta property="og:image" content="https://kasyou.github.io/cadence/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="12.5" fill="none" stroke="#f2e8d6" stroke-width="1.1" opacity=".55"/>
+            <circle cx="20" cy="20" r="4.6" fill="none" stroke="#d8aa55" stroke-width="1.2"/>
+            <circle cx="32" cy="14" r="2.2" fill="#c06b7c"/>
+            <circle cx="8.5" cy="25" r="1.5" fill="#77a8a0"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>Cadence</h1>
+          <p class="tagline">A chord playground</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-icon" id="muteBtn" type="button" aria-label="Mute sound" aria-pressed="true" title="Mute (M)">
+          <svg class="icon icon-sound" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h2.7L10 4.5v11l-3.8-3H3.5z" fill="currentColor"/><path d="M13 7.2c.9.7 1.4 1.7 1.4 2.8s-.5 2.1-1.4 2.8M15.2 5.2c1.4 1.2 2.2 2.9 2.2 4.8s-.8 3.6-2.2 4.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="icon icon-muted" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h2.7L10 4.5v11l-3.8-3H3.5z" fill="currentColor"/><path d="M13 8l4 4M17 8l-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio">
+      <section class="key-panel" aria-label="Key">
+        <div class="section-head">
+          <span class="eyebrow">Key</span>
+          <span class="head-note">outer major · inner relative minor</span>
+        </div>
+
+        <div class="circle-wrap">
+          <svg id="circleSvg" class="circle-svg" viewBox="0 0 380 380" aria-hidden="true"></svg>
+          <div class="outer-labels" id="outerLabels"></div>
+          <div class="inner-labels" id="innerLabels"></div>
+          <div class="circle-center">
+            <p class="center-mode" id="centerMode">MAJOR</p>
+            <h2 class="center-key" id="centerKey">C</h2>
+            <p class="center-sig" id="centerSig">no sharps or flats</p>
+            <p class="center-rel" id="centerRel">relative: A minor</p>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <div class="segmented" id="modeGroup" role="group" aria-label="Mode">
+            <button type="button" data-mode="major" aria-pressed="true">Major</button>
+            <button type="button" data-mode="minor" aria-pressed="false">Minor</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workbench" aria-label="Chords">
+        <div class="section-head">
+          <div class="head-group">
+            <span class="eyebrow">Diatonic chords</span>
+            <span class="head-note">click a card to add it</span>
+          </div>
+          <button class="switch" id="seventhBtn" type="button" role="switch" aria-checked="false" title="Add diatonic sevenths">
+            <span class="switch-track" aria-hidden="true"><span></span></span>
+            <span>7ths</span>
+          </button>
+        </div>
+
+        <div class="chords" id="chords"></div>
+
+        <div class="presets-row">
+          <span class="eyebrow">Try</span>
+          <div class="presets" id="presets"></div>
+          <button class="mini-btn" id="surpriseBtn" type="button">
+            <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h3.2c1.2 0 2.3.6 3 1.6L13 12.4c.7 1 1.8 1.6 3 1.6H17M14 4l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14.5h3.2c1.2 0 2.3-.6 3-1.6l.7-1M14 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Surprise
+          </button>
+        </div>
+
+        <div class="voicing-panel">
+          <div class="section-head">
+            <span class="eyebrow">Voicing</span>
+            <span class="voicing-chord" id="voicingChord">IV · F · F A C</span>
+          </div>
+          <div class="piano" id="piano" aria-hidden="true"></div>
+        </div>
+
+        <div class="scale-panel">
+          <div class="section-head">
+            <span class="eyebrow">Scale</span>
+            <span class="scale-chord" id="scaleChord">IV · F</span>
+          </div>
+          <div class="scale-strip" id="scaleStrip"></div>
+        </div>
+
+        <p class="hint-line">Click a chord to add · <span class="audition-glyph">▶</span> to audition · click a slot to remove</p>
+      </section>
+    </main>
+
+    <section class="transport" aria-label="Progression and transport">
+      <div class="progression-head">
+        <div class="head-group">
+          <span class="eyebrow">Progression</span>
+          <span class="progression-count" id="progressionCount">4 / 8 bars</span>
+        </div>
+        <div class="progression-actions">
+          <button class="mini-btn" id="clearBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="slots" id="slots"></div>
+
+      <div class="transport-controls">
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play progression">
+          <svg class="icon-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 4.2v11.6c0 .7.8 1.1 1.4.7l8.3-5.8c.5-.4.5-1.1 0-1.4L7.9 3.5c-.6-.4-1.4 0-1.4.7z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.2" height="12" rx="1" fill="currentColor"/><rect x="11.8" y="4" width="3.2" height="12" rx="1" fill="currentColor"/></svg>
+        </button>
+
+        <button class="btn" id="loopBtn" type="button" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9.2V8a2.5 2.5 0 0 1 2.5-2.5h8.2M12.5 3l2.5 2.5L12.5 8M16 10.8V12a2.5 2.5 0 0 1-2.5 2.5H5.3M7.5 17 5 14.5 7.5 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Loop
+        </button>
+
+        <label class="tempo">
+          <span>Tempo</span>
+          <input id="tempo" type="range" min="60" max="120" step="1" value="84">
+          <b id="tempoVal">84</b>
+          <span class="unit">BPM</span>
+        </label>
+
+        <span class="transport-spacer"></span>
+
+        <button class="btn" id="copyBtn" type="button">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="3" width="10" height="12" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M13 17H5.5A1.5 1.5 0 0 1 4 15.5V7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Copy
+        </button>
+
+        <button class="btn btn-primary" id="midiBtn" type="button">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9M6.5 8.5 10 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 14.5v1.2c0 .4.3.8.8.8h11.4c.4 0 .8-.3.8-.8v-1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Export MIDI
+        </button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Synthesized in your browser · no samples, no uploads</span>
+      <span class="foot-keys"><kbd>Space</kbd> play <kbd>1</kbd>–<kbd>7</kbd> add <kbd>M</kbd> mute</span>
+      <a href="https://github.com/Kasyou/cadence" aria-label="Cadence on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .8a7.2 7.2 0 0 0-2.3 14c.4.1.5-.1.5-.3v-1.2c-2 .4-2.4-.9-2.4-.9-.3-.8-.8-1-.8-1-.7-.4 0-.4 0-.4.8 0 1.2.8 1.2.8.7 1.1 1.8.8 2.2.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-2 0-.1-.4-1 .1-2 0 0 .6-.2 2 .8a7 7 0 0 1 3.7 0c1.4-1 2-.8 2-.8.5 1 .1 1.9.1 2 .5.6.8 1.2.8 2 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2c0 .2.1.4.5.3A7.2 7.2 0 0 0 8 .8z"/></svg>
+      </a>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <noscript>Cadence plays and draws everything in the browser. Please enable JavaScript.</noscript>
+  <script src="app.js" defer></script>
+</body>
+</html>
